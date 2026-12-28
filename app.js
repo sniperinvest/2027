@@ -100,7 +100,7 @@
   }
   function carve() {
     intro.classList.add('run');
-    plan([[640, function () { cut('shiver'); play('laser', .85); }], [4150, function () { play('hit', .8); }], [6350, function () { play('shine', .8); }],
+    plan([[640, function () { cut('shiver'); play('laser', .85); }], [4150, function () { play('hit', .8); }], [6750, function () { play('shine', .8); }],
           [10650, function () { play('hit', 1); }], [14000, function () { play('big', 1); }]]);
   }
   function start() {
