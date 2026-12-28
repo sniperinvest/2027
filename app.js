@@ -98,37 +98,14 @@
     var end = function () { if (a.state !== 'closed') a.close(); };
     setTimeout(end, 17500); document.addEventListener('visibilitychange', function () { if (document.hidden) end(); }); window.__snd = 'faded';
   }
-  // the fill: each spot turns red once the outline around it is carved, and cools to orange in the same order
-  function heat() {
-    var cv = intro.querySelector('.hot'), im = intro.querySelectorAll('.hs'), or = intro.querySelector('.cv img:not(.hs)');
-    if (!cv || im.length < 2 || !cv.getAnimations) return;
-    var w = im[1].naturalWidth, h = im[1].naturalHeight, W = cv.width, H = cv.height, x = cv.getContext('2d');
-    function mk(a, b) { var c = document.createElement('canvas'); c.width = a; c.height = b; return c; }
-    var m = mk(w, h), mx = m.getContext('2d', {willReadFrequently: true}), l = mk(W, H), lx = l.getContext('2d');
-    mx.drawImage(im[1], 0, 0); var d = mx.getImageData(0, 0, w, h), T = new Uint8Array(w * h), lut = new Uint8Array(256), i;
-    for (i = 0; i < T.length; i++) T[i] = d.data[i * 4];
-    function ease(q) { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); }
-    function layer(img, t, red) {   // red gives way exactly as orange comes, so nothing doubles at the soft edges
-      for (var i = 0; i < 256; i++) { var s = t - (.5 + i / 255 * 4), c = ease((s - 1.45) / .85); lut[i] = 255 * (red ? ease(s / .35) * (1 - c) : c); }
-      for (i = 0; i < T.length; i++) d.data[i * 4 + 3] = lut[T[i]];
-      mx.putImageData(d, 0, 0);
-      lx.globalCompositeOperation = 'copy'; lx.drawImage(m, 0, 0, W, H); lx.globalCompositeOperation = 'source-in'; lx.drawImage(img, 0, 0, W, H); x.drawImage(l, 0, 0);
-    }
-    (function f() {
-      var a = cv.getAnimations().filter(function (q) { return q.animationName === 'heat'; })[0], t = a ? (a.currentTime || 0) / 1000 : 9;
-      if (t < 6.7 && at === 0) requestAnimationFrame(f);
-      if (t < .7 || t > 6.7) return;
-      x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; layer(im[0], t, true); if (t > 2) layer(or, t, false);
-    })();
-  }
   function carve() {
     intro.classList.add('run');
-    plan([[640, function () { cut('shiver'); play('laser', .85); }], [4150, function () { play('hit', .8); }], [6750, function () { play('shine', .8); }],
+    plan([[640, function () { cut('shiver'); play('laser', .85); }], [4150, function () { play('hit', .8); }], [6350, function () { play('shine', .8); }],
           [10650, function () { play('hit', 1); }], [14000, function () { play('big', 1); }]]);
   }
   function start() {
     if (intro.classList.contains('arm')) return;
-    intro.classList.add('arm'); heat();
+    intro.classList.add('arm');
     {
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
       ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); var lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2; out.connect(lim); lim.connect(ac.destination); ac.resume(); window.__snd = 'on';
