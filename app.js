@@ -92,11 +92,11 @@
   function plan(list) { timers.forEach(clearTimeout); timers = list.map(function (x) { return setTimeout(x[1], x[0]); }); }
   function quiet() {
     plan([]); intro.classList.add('arm', 'run'); document.getElementById('t2').checked = true;
-    if (!ac) return; cut('shiver'); cut('laser'); var a = ac; ac = null;
+    if (!ac) return; cut('shiver'); cut('laser'); play('big', 1); var a = ac; ac = null;   // one last deep hit, then the fade
     // a long tail under the first slides (even in dB: half as loud about every 2.5 s, silent after 16 s)
-    var t = a.currentTime, g = out.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(0, t, 3.6); g.setTargetAtTime(0, t + 14, .5);
+    var t = a.currentTime, g = out.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(0, t + 1.2, 3.6); g.setTargetAtTime(0, t + 15.2, .5);
     var end = function () { if (a.state !== 'closed') a.close(); };
-    setTimeout(end, 16300); document.addEventListener('visibilitychange', function () { if (document.hidden) end(); }); window.__snd = 'faded';
+    setTimeout(end, 17500); document.addEventListener('visibilitychange', function () { if (document.hidden) end(); }); window.__snd = 'faded';
   }
   function carve() {
     intro.classList.add('run');
