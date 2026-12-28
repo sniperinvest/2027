@@ -98,6 +98,31 @@
     var end = function () { if (a.state !== 'closed') a.close(); };
     setTimeout(end, 17500); document.addEventListener('visibilitychange', function () { if (document.hidden) end(); }); window.__snd = 'faded';
   }
+  // the fill: orange comes up in soft random patches, different on every visit (without a canvas the plain fade in the css stays)
+  function ember() {
+    var cv = intro.querySelector('.ember'), im = intro.querySelector('.cv img'), x = cv && cv.getContext && cv.getContext('2d');
+    if (!x || !cv.getAnimations || !im.complete || !im.naturalWidth) return;
+    var w = 258, h = 72, W = cv.width, H = cv.height, N = new Float32Array(w * h), i, m = document.createElement('canvas'); m.width = w; m.height = h;
+    [[20, 1], [9, .5], [4, .22]].forEach(function (o) {
+      var c = o[0], gw = Math.ceil(w / c) + 2, g = [], k; for (k = 0; k < gw * (Math.ceil(h / c) + 2); k++) g.push(Math.random());
+      for (var y = 0; y < h; y++) for (var q = 0; q < w; q++) {
+        var a = Math.floor(q / c), b = Math.floor(y / c), u = q / c - a, v = y / c - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); k = b * gw + a;
+        N[y * w + q] += o[1] * ((g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + gw] * (1 - u) + g[k + gw + 1] * u) * v);
+      }
+    });
+    for (i = 0; i < N.length; i++) N[i] += .6 * (i % w) / w;   // leaning left to right, as the outlines fade in that order
+    var S = Float32Array.from(N).sort(), T = new Uint8Array(w * h), lut = new Uint8Array(256), mx = m.getContext('2d'), d = mx.createImageData(w, h);
+    for (i = 0; i < N.length; i++) { var lo = 0, hi = S.length - 1; while (lo < hi) { var c = (lo + hi) >> 1; if (S[c] < N[i]) lo = c + 1; else hi = c; } T[i] = 255 * lo / S.length; }   // an even pace over the whole logo
+    intro.classList.add('emb');
+    (function f() {
+      var a = cv.getAnimations().filter(function (q) { return q.animationName === 'ember'; })[0], t = a ? (a.currentTime || 0) / 1000 : 9;
+      if (t < 5.7 && at === 0) requestAnimationFrame(f);
+      if (t < 3.3 || t > 5.7) return;
+      for (var i = 0; i < 256; i++) { var q = Math.max(0, Math.min(1, (t - 3.4 - i / 255 * 1.2) / .9)); lut[i] = 255 * q * q * (3 - 2 * q); }
+      for (i = 0; i < T.length; i++) d.data[i * 4 + 3] = lut[T[i]];
+      mx.putImageData(d, 0, 0); x.globalCompositeOperation = 'copy'; x.drawImage(m, 0, 0, W, H); x.globalCompositeOperation = 'source-in'; x.drawImage(im, 0, 0, W, H);
+    })();
+  }
   function carve() {
     intro.classList.add('run');
     plan([[640, function () { cut('shiver'); play('laser', .85); }], [4150, function () { play('hit', .8); }], [6350, function () { play('shine', .8); }],
@@ -105,7 +130,7 @@
   }
   function start() {
     if (intro.classList.contains('arm')) return;
-    intro.classList.add('arm');
+    intro.classList.add('arm'); ember();
     {
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
       ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); var lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2; out.connect(lim); lim.connect(ac.destination); ac.resume(); window.__snd = 'on';
