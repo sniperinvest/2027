@@ -107,8 +107,9 @@
     var m = mk(w, h), mx = m.getContext('2d', {willReadFrequently: true}), l = mk(W, H), lx = l.getContext('2d');
     mx.drawImage(im[1], 0, 0); var d = mx.getImageData(0, 0, w, h), T = new Uint8Array(w * h), lut = new Uint8Array(256), i;
     for (i = 0; i < T.length; i++) T[i] = d.data[i * 4];
-    function layer(img, t, late, len) {
-      for (var i = 0; i < 256; i++) { var q = Math.max(0, Math.min(1, (t - (.5 + i / 255 * 4) - late) / len)); lut[i] = 255 * q * q * (3 - 2 * q); }
+    function ease(q) { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); }
+    function layer(img, t, red) {   // red gives way exactly as orange comes, so nothing doubles at the soft edges
+      for (var i = 0; i < 256; i++) { var s = t - (.5 + i / 255 * 4), c = ease((s - 1.45) / .85); lut[i] = 255 * (red ? ease(s / .35) * (1 - c) : c); }
       for (i = 0; i < T.length; i++) d.data[i * 4 + 3] = lut[T[i]];
       mx.putImageData(d, 0, 0);
       lx.globalCompositeOperation = 'copy'; lx.drawImage(m, 0, 0, W, H); lx.globalCompositeOperation = 'source-in'; lx.drawImage(img, 0, 0, W, H); x.drawImage(l, 0, 0);
@@ -117,7 +118,7 @@
       var a = cv.getAnimations().filter(function (q) { return q.animationName === 'heat'; })[0], t = a ? (a.currentTime || 0) / 1000 : 9;
       if (t < 6.7 && at === 0) requestAnimationFrame(f);
       if (t < .7 || t > 6.7) return;
-      x.clearRect(0, 0, W, H); layer(im[0], t, 0, .35); if (t > 2) layer(or, t, 1.45, .85);
+      x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; layer(im[0], t, true); if (t > 2) layer(or, t, false);
     })();
   }
   function carve() {
