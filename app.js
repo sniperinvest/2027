@@ -5,6 +5,8 @@
   var trk = document.createElement('div'); trk.className = 'trk';
   while (main.firstChild) trk.appendChild(main.firstChild);
   main.appendChild(trk); doc.classList.add('js');
+  // inside the club app (?app=1) the links to the app and to joining lead nowhere: the reader is already there
+  if (/[?&]app=1/.test(location.search)) trk.querySelectorAll('a[href*="t.me/"], .eo, .ej').forEach(function (n) { n.remove(); });
   var S = Array.prototype.slice.call(trk.querySelectorAll('.tc')), at = 0, busy = 0;
 
   function fit() {               // a slide taller than the screen shrinks a little; only then it scrolls inside
